@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple JavaScript Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Optional: Custom style for button hover effect */
+        .calc-btn {
+            transition: background-color 0.1s ease;
+        }
+        .calc-btn:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-sm bg-gray-900 rounded-xl shadow-2xl p-4">
+        
+        <div class="bg-gray-800 text-white p-4 rounded-lg mb-4 text-right overflow-hidden">
+            <div id="display" class="text-5xl md:text-6xl font-light h-16 leading-none">0</div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-3">
+
+            <button class="col-span-2 calc-btn bg-red-600 hover:bg-red-700 text-white text-3xl font-semibold py-4 rounded-xl" onclick="clearDisplay()">AC</button>
+            <button class="calc-btn bg-gray-600 hover:bg-gray-700 text-white text-3xl font-semibold py-4 rounded-xl" onclick="appendToDisplay('/')">/</button>
+            <button class="calc-btn bg-gray-600 hover:bg-gray-700 text-white text-3xl font-semibold py-4 rounded-xl" onclick="appendToDisplay('*')">x</button>
+
+            <button class="calc-btn bg-gray-700 hover:bg-gray-800 text-white text-3xl font-semibold py-4 rounded-xl" onclick="appendToDisplay('7')">7</button>
+            <button class="calc-btn bg-gray-700 hover:bg-gray-800 text-white text-3xl font-semibold py-4 rounded-xl" onclick="appendToDisplay('8')">8</button>
+            <button class="calc-btn bg-gray-700 hover:bg-gray-800 text-white text-3xl font-semibold py-4 rounded-xl" onclick="appendToDisplay('9')">9</button>
+            <button class="calc-btn bg-gray-600 hover:bg-gray-700 text-white text-3xl font-semibold py-4 rounded-xl" onclick="appendToDisplay('-')">-</button>
+
+            <button class="calc-btn bg-gray-700 hover:bg-gray-800 text-white text-3xl font-semibold py-4 rounded-xl" onclick="appendToDisplay('4')">4</button>
+            <button class="calc-btn bg-gray-700 hover:bg-gray-800 text-white text-3xl font-semibold py-4 rounded-xl" onclick="appendToDisplay('5')">5</button>
+            <button class="calc-btn bg-gray-700 hover:bg-gray-800 text-white text-3xl font-semibold py-4 rounded-xl" onclick="appendToDisplay('6')">6</button>
+            <button class="calc-btn bg-gray-600 hover:bg-gray-700 text-white text-3xl font-semibold py-4 rounded-xl" onclick="appendToDisplay('+')">+</button>
+
+            <button class="calc-btn bg-gray-700 hover:bg-gray-800 text-white text-3xl font-semibold py-4 rounded-xl" onclick="appendToDisplay('1')">1</button>
+            <button class="calc-btn bg-gray-700 hover:bg-gray-800 text-white text-3xl font-semibold py-4 rounded-xl" onclick="appendToDisplay('2')">2</button>
+            <button class="calc-btn bg-gray-700 hover:bg-gray-800 text-white text-3xl font-semibold py-4 rounded-xl" onclick="appendToDisplay('3')">3</button>
+
+            <button class="col-span-2 calc-btn bg-gray-700 hover:bg-gray-800 text-white text-3xl font-semibold py-4 rounded-xl" onclick="appendToDisplay('0')">0</button>
+            <button class="calc-btn bg-gray-700 hover:bg-gray-800 text-white text-3xl font-semibold py-4 rounded-xl" onclick="appendToDisplay('.')">.</button>
+            <button class="calc-btn bg-green-600 hover:bg-green-700 text-white text-3xl font-semibold py-4 rounded-xl" onclick="calculateResult()">=</button>
+
+        </div>
+    </div>
+    
+    <script>
+        const display = document.getElementById('display');
+        let currentInput = '';
+        let resultCalculated = false;
+
+        /**
+         * Appends the value of the clicked button (number or operator) to the display.
+         * @param {string} value - The button value (0-9, ., +, -, *, /).
+         */
+        function appendToDisplay(value) {
+            // If a result was just calculated, start a new input unless the value is an operator
+            if (resultCalculated && !isOperator(value)) {
+                currentInput = '';
+                resultCalculated = false;
+            } else if (resultCalculated && isOperator(value)) {
+                // If starting a new calculation with an operator, use the previous result.
+                resultCalculated = false;
+            } else if (currentInput === 'Error') {
+                 // If there's an error, clear the display
+                 currentInput = '';
+                 resultCalculated = false;
+            }
+
+            // Prevent multiple operators or decimals being added unnecessarily
+            const lastChar = currentInput.slice(-1);
+            if (isOperator(lastChar) && isOperator(value)) {
+                // Replace the last operator with the new one
+                currentInput = currentInput.slice(0, -1) + value;
+            } else if (value === '.' && lastChar === '.') {
+                return; // Prevent multiple dots
+            } else {
+                currentInput += value;
+            }
+
+            // Update the display
+            display.textContent = currentInput || '0';
+        }
+
+        /**
+         * Checks if a character is an arithmetic operator.
+         * @param {string} char 
+         * @returns {boolean}
+         */
+        function isOperator(char) {
+            return ['+', '-', '*', '/'].includes(char);
+        }
+
+        /**
+         * Clears the display and resets the current input.
+         */
+        function clearDisplay() {
+            currentInput = '';
+            resultCalculated = false;
+            display.textContent = '0';
+        }
+
+        /**
+         * Evaluates the current input string and displays the result.
+         */
+        function calculateResult() {
+            try {
+                // Using eval() is the simplest way to calculate, but requires care in production!
+                // For this portfolio project, we can use it to keep the code concise.
+                let result = eval(currentInput); 
+
+                if (isNaN(result) || !isFinite(result)) {
+                    throw new Error("Invalid calculation");
+                }
+
+                // Format result to prevent huge decimal strings
+                result = parseFloat(result.toFixed(8)); 
+                
+                display.textContent = result;
+                currentInput = String(result);
+                resultCalculated = true;
+
+            } catch (error) {
+                display.textContent = 'Error';
+                currentInput = 'Error';
+            }
+        }
+    
+    </script>
+</body>
+</html>
